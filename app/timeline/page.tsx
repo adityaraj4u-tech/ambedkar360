@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { createElement } from 'react'
 import { ArchiveShell, Eyebrow } from '@/components/archive-shell'
 
 export const metadata: Metadata = {
@@ -17,13 +18,15 @@ const events = [
 ] as const
 
 function TimelineItem({ event }: { event: (typeof events)[number] }) {
-  return (
-    <article id={event.id} className="relative scroll-mt-28 pb-14 last:pb-0">
-      <span className="absolute -left-[2.05rem] top-0 size-2 rounded-full bg-accent ring-8 ring-background sm:-left-[3.05rem]" />
-      <p className="font-mono text-sm font-bold text-accent">{event.year}</p>
-      <h2 className="mt-2 text-3xl font-semibold tracking-[-0.04em]">{event.title}</h2>
-      <p className="mt-3 max-w-2xl text-sm leading-7 text-muted-foreground">{event.copy}</p>
-    </article>
+  return createElement(
+    'article',
+    { id: event.id, className: 'relative scroll-mt-28 pb-14 last:pb-0' },
+    createElement('span', {
+      className: 'absolute -left-[2.05rem] top-0 size-2 rounded-full bg-accent ring-8 ring-background sm:-left-[3.05rem]',
+    }),
+    createElement('p', { className: 'font-mono text-sm font-bold text-accent' }, event.year),
+    createElement('h2', { className: 'mt-2 text-3xl font-semibold tracking-[-0.04em]' }, event.title),
+    createElement('p', { className: 'mt-3 max-w-2xl text-sm leading-7 text-muted-foreground' }, event.copy),
   )
 }
 
