@@ -1,48 +1,57 @@
-'use client'
+import type { Metadata } from 'next'
+import { Suspense } from 'react'
+import { ArchiveShell } from '@/components/archive-shell'
+import { countPublishedManuscripts, listPublishedManuscripts } from '@/lib/archive'
+import { ArchiveBrowser } from './archive-browser'
 
-import { useEffect, useMemo, useState } from 'react'
-import Link from 'next/link'
-import { BookOpen, Filter, Search } from 'lucide-react'
-import type { ArchiveManuscript } from '@/lib/archive'
-import { ArchiveShell, Eyebrow } from '@/components/archive-shell'
+export const metadata: Metadata = {
+  title: 'Archive | Ambedkar360',
+  description:
+    'Browse the digital archive of Dr. B. R. Ambedkar\u2019s writings, speeches, essays, and letters.',
+}
 
-const categories = ['all', 'Essay', 'Speech', 'Writing', 'Letter']
+type SearchParams = Promise<{ q?: string; type?: string }>
 
-export default function ArchivePage() {
-  const [manuscripts, setManuscripts] = useState<ArchiveManuscript[]>([])
-  const [searchQuery, setSearchQuery] = useState('')
-  const [selectedCategory, setSelectedCategory] = useState('all')
-  const [loading, setLoading] = useState(true)
+export default async function ArchivePage({
+  searchParams,
+}: {
+  searchParams: SearchParams
+}) {
+  const params = await searchParams
+  const q = params.q?.trim() || undefined
+  const type = params.type?.trim() || 'all'
 
-  useEffect(() => {
-    const controller = new AbortController()
-    const params = new URLSearchParams()
-    if (searchQuery.trim()) params.set('q', searchQuery.trim())
-    if (selectedCategory !== 'all') params.set('category', selectedCategory)
-    setLoading(true)
-    fetch(`/api/manuscripts?${params.toString()}`, { signal: controller.signal })
-      .then((response) => response.json())
-      .then((payload) => setManuscripts(payload.data ?? []))
-      .catch((error) => { if (error.name !== 'AbortError') setManuscripts([]) })
-      .finally(() => setLoading(false))
-    return () => controller.abort()
-  }, [searchQuery, selectedCategory])
-
-  const topicCount = useMemo(() => new Set(manuscripts.map((item) => item.category)).size, [manuscripts])
+  const [{ data, error }, totalPublished] = await Promise.all([
+    listPublishedManuscripts(q, type),
+    countPublishedManuscripts(),
+  ])
 
   return (
-    <ArchiveShell><main className="min-h-screen bg-background text-foreground">
-      <section className="border-b border-foreground/10 px-5 pb-10 pt-12 lg:px-8 lg:pt-20">
-        <div className="mx-auto max-w-7xl">
-          <div className="flex items-end justify-between gap-4"><div><p className="mb-3 font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-accent">The reading room</p><h1 className="text-5xl font-semibold tracking-[-0.06em] sm:text-7xl">Digital Archive</h1></div><span className="hidden font-mono text-[10px] uppercase tracking-[0.16em] text-muted-foreground sm:block">{manuscripts.length} records · {topicCount} categories</span></div>
-          <p className="mt-4 max-w-2xl text-sm leading-6 text-muted-foreground">Explore the writings, speeches, and manuscripts of Dr. B. R. Ambedkar.</p>
-          <div className="mt-7 flex flex-col gap-3 sm:flex-row"><label className="relative flex-1"><span className="sr-only">Search archive</span><Search size={16} className="absolute left-3 top-3.5 text-muted-foreground" /><input value={searchQuery} onChange={(event) => setSearchQuery(event.target.value)} placeholder="Search manuscripts, speeches, essays..." className="w-full border border-foreground/20 bg-card py-2.5 pl-10 pr-4 text-sm outline-none transition-colors focus:border-primary" /></label><div className="flex flex-wrap gap-2">{categories.map((category) => <button key={category} onClick={() => setSelectedCategory(category)} className={`border px-3 py-2 text-xs font-semibold transition-colors ${selectedCategory === category ? 'border-primary bg-primary text-primary-foreground' : 'border-foreground/20 bg-card hover:border-primary'}`}>{category}</button>)}</div></div>
+    <ArchiveShell>
+      <Suspense fallback={<ArchiveSkeleton />}>
+        <ArchiveBrowser
+          initialManuscripts={data}
+          initialError={error}
+          totalPublished={totalPublished}
+        />
+      </Suspense>
+    </ArchiveShell>
+  )
+}
+
+function ArchiveSkeleton() {
+  return (
+    <main className="min-h-screen bg-background px-5 py-16 lg:px-8">
+      <div className="mx-auto max-w-7xl animate-pulse space-y-6">
+        <div className="h-4 w-32 rounded bg-muted" />
+        <div className="h-16 w-2/3 max-w-lg rounded bg-muted" />
+        <div className="h-12 w-full rounded bg-muted" />
+        <div className="grid gap-4 xl:grid-cols-2">
+          {[1, 2, 3, 4].map((i) => (
+            <div key={i} className="h-40 rounded border border-foreground/10 bg-card" />
+          ))}
         </div>
-      </section>
-      <section className="mx-auto max-w-[1440px] px-5 py-10 lg:px-10">
-        <div className="mb-5 flex items-center gap-2"><Filter size={14} /><span className="font-mono text-[10px] font-bold uppercase tracking-[0.16em] text-muted-foreground">{loading ? 'Loading records' : `${manuscripts.length} manuscripts found`}</span></div>
-        {loading ? <div className="border border-foreground/10 bg-card p-10 text-center text-sm text-muted-foreground">Querying the archive...</div> : manuscripts.length === 0 ? <div className="border border-foreground/10 bg-muted p-10 text-center text-sm text-muted-foreground">No manuscripts match your search.</div> : <div className="grid gap-4 xl:grid-cols-2">{manuscripts.map((manuscript) => <Link key={manuscript.id} href={`/manuscript/${manuscript.slug}`} className="group block border border-foreground/15 bg-card/70 p-5 transition-all hover:-translate-y-0.5 hover:border-foreground/35 hover:bg-card hover:shadow-lg"><div className="flex gap-5"><div className="flex h-32 w-24 shrink-0 items-center justify-center bg-muted text-foreground/20"><BookOpen size={32} /></div><div className="min-w-0 flex-1"><span className="font-mono text-[9px] uppercase tracking-[0.16em] text-accent">{manuscript.category}</span><h2 className="mt-1 text-lg font-semibold transition-colors group-hover:text-accent">{manuscript.title}</h2><p className="mt-1 text-xs text-muted-foreground">{manuscript.author} · {manuscript.year ?? 'Undated'}</p><p className="mt-3 line-clamp-3 text-sm leading-relaxed text-muted-foreground">{manuscript.description}</p><div className="mt-4 border-t border-foreground/10 pt-3 font-mono text-[9px] uppercase tracking-[0.14em] text-muted-foreground">Read manuscript</div></div></div></Link>)}</div>}
-      </section>
-    </main></ArchiveShell>
+      </div>
+    </main>
   )
 }
