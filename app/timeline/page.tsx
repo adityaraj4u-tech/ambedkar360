@@ -32,9 +32,9 @@ export default function TimelinePage() {
           {events.map((event) => (
             <article key={event.id} id={event.id} className="relative scroll-mt-28 pb-14 last:pb-0">
               <span className="absolute -left-[2.05rem] top-0 size-2 rounded-full bg-accent ring-8 ring-background sm:-left-[3.05rem]" />
-              <p className="font-mono text-sm font-bold text-accent">{" + "{"}event.year{"} + "}"}</p>
-              <h2 className="mt-2 text-3xl font-semibold tracking-[-0.04em]">{" + "{"}event.title{"} + "}"}</h2>
-              <p className="mt-3 max-w-2xl text-sm leading-7 text-muted-foreground">{" + "{"}event.copy{"} + "}"}</p>
+              <p className="font-mono text-sm font-bold text-accent">\u007bevent.year\u007d</p>
+              <h2 className="mt-2 text-3xl font-semibold tracking-[-0.04em]">\u007bevent.title\u007d</h2>
+              <p className="mt-3 max-w-2xl text-sm leading-7 text-muted-foreground">\u007bevent.copy\u007d</p>
             </article>
           ))}
         </div>
