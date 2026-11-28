@@ -51,8 +51,12 @@ export default function ResourcesPage() {
               <p className="mt-16 font-mono text-[10px] uppercase tracking-[0.16em] text-accent">
                 {item.title}
               </p>
-              <h2 className="mt-3 text-2xl font-semibold">{item.heading}</h2>
-              <p className="mt-3 text-sm leading-6 text-muted-foreground">{item.copy}</p>
+              <h2 className="mt-3 text-2xl font-semibold">
+                {item.heading}
+              </h2>
+              <p className="mt-3 text-sm leading-6 text-muted-foreground">
+                {item.copy}
+              </p>
               <span className="mt-8 inline-flex items-center gap-2 text-xs font-bold">
                 Open resource{' '}
                 <ArrowUpRight

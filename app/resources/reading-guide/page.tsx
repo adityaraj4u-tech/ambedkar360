@@ -8,10 +8,10 @@ export const metadata: Metadata = {
 }
 
 const steps = [
-  { title: 'Castes in India (1916)', note: 'Early sociological argument on how caste is maintained — a foundation for later critique.' },
-  { title: 'Annihilation of Caste (1936)', note: 'The undelivered presidential address; central text on social reform and Hindu orthodoxy.' },
+  { title: 'Castes in India (1916)', note: 'Early sociological argument on how caste is maintained.' },
+  { title: 'Annihilation of Caste (1936)', note: 'The undelivered presidential address; central text on social reform.' },
   { title: 'Who Were the Shudras? / The Untouchables', note: 'Historical investigations into the origins of graded inequality.' },
-  { title: 'Writings on the Constitution and state', note: 'Constituent Assembly speeches and notes on rights, safeguards, and democracy.' },
+  { title: 'Writings on the Constitution and state', note: 'Constituent Assembly speeches and notes on rights and democracy.' },
   { title: 'The Buddha and His Dhamma', note: 'Late philosophical work; religion as ethics and social practice.' },
 ] as const
 
@@ -37,8 +37,12 @@ export default function ReadingGuidePage() {
               <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-accent">
                 {String(i + 1).padStart(2, '0')}
               </p>
-              <h2 className="mt-2 text-xl font-semibold">{step.title}</h2>
-              <p className="mt-2 text-sm leading-7 text-muted-foreground">{step.note}</p>
+              <h2 className="mt-2 text-xl font-semibold">
+                {step.title}
+              </h2>
+              <p className="mt-2 text-sm leading-7 text-muted-foreground">
+                {step.note}
+              </p>
             </li>
           ))}
         </ol>

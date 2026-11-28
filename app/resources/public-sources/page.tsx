@@ -51,8 +51,12 @@ export default function PublicSourcesPage() {
               >
                 {s.name}
               </a>
-              <p className="mt-1 text-xs font-medium text-accent">{s.org}</p>
-              <p className="mt-3 text-sm leading-7 text-muted-foreground">{s.note}</p>
+              <p className="mt-1 text-xs font-medium text-accent">
+                {s.org}
+              </p>
+              <p className="mt-3 text-sm leading-7 text-muted-foreground">
+                {s.note}
+              </p>
             </li>
           ))}
         </ul>
