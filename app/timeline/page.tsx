@@ -3,8 +3,7 @@ import { ArchiveShell, Eyebrow } from '@/components/archive-shell'
 
 export const metadata: Metadata = {
   title: 'Timeline | Ambedkar360',
-  description:
-    'A selective chronology of the places, movements, and texts that shaped Dr. B. R. Ambedkar\u2019s public life.',
+  description: 'A selective chronology of the places, movements, and texts that shaped Dr. B. R. Ambedkar\u2019s public life.',
 }
 
 const events = [
@@ -16,6 +15,17 @@ const events = [
   { id: '1947', year: '1947', title: 'Constitutional Assembly', copy: 'Ambedkar becomes chairman of the Drafting Committee of the Constitution of India.' },
   { id: '1956', year: '1956', title: 'Dhamma and legacy', copy: 'He embraces Buddhism in Nagpur and leaves behind a body of work still in active conversation.' },
 ] as const
+
+function TimelineItem({ event }: { event: (typeof events)[number] }) {
+  return (
+    <article id={event.id} className="relative scroll-mt-28 pb-14 last:pb-0">
+      <span className="absolute -left-[2.05rem] top-0 size-2 rounded-full bg-accent ring-8 ring-background sm:-left-[3.05rem]" />
+      <p className="font-mono text-sm font-bold text-accent">{event.year}</p>
+      <h2 className="mt-2 text-3xl font-semibold tracking-[-0.04em]">{event.title}</h2>
+      <p className="mt-3 max-w-2xl text-sm leading-7 text-muted-foreground">{event.copy}</p>
+    </article>
+  )
+}
 
 export default function TimelinePage() {
   return (
@@ -30,12 +40,7 @@ export default function TimelinePage() {
         </p>
         <div className="mt-20 border-l border-foreground/15 pl-7 sm:pl-12">
           {events.map((event) => (
-            <article key={event.id} id={event.id} className="relative scroll-mt-28 pb-14 last:pb-0">
-              <span className="absolute -left-[2.05rem] top-0 size-2 rounded-full bg-accent ring-8 ring-background sm:-left-[3.05rem]" />
-              <p className="font-mono text-sm font-bold text-accent">\u007bevent.year\u007d</p>
-              <h2 className="mt-2 text-3xl font-semibold tracking-[-0.04em]">\u007bevent.title\u007d</h2>
-              <p className="mt-3 max-w-2xl text-sm leading-7 text-muted-foreground">\u007bevent.copy\u007d</p>
-            </article>
+            <TimelineItem key={event.id} event={event} />
           ))}
         </div>
       </main>
